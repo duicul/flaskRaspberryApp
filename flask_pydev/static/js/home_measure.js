@@ -152,6 +152,15 @@ $.ajax({url: "/force_poll", success: function(result){
 	}});
 }
 
+function gauge_canvas(id){
+    return '<div class="gauge-item"><canvas id="'+id+'"></canvas></div>';
+}
+
+function gauge_timestamp(timestamp){
+    var date = new Date(timestamp);
+    return '<div class="gauge-timestamp">Updated '+date.toLocaleString()+'</div>';
+}
+
 function draw_gauge_temperature(){
 $.ajax({url: "/temperature", success: function(result){
     //result=JSON.parse(result)
@@ -160,11 +169,9 @@ $.ajax({url: "/temperature", success: function(result){
     
     //console.log(result[0]["date"])
     //console.log(result[1]["date"])
-	div_html=""
-	div_html+="Temperature "+result[0]["temp_id"]+" : "+new Date(result[0]["date"]).toString()+"</br>"
-	div_html+="Temperature "+result[1]["temp_id"]+" : "+new Date(result[1]["date"]).toString()+"</br>"
-	div_html+="<canvas id=\"gauge_temp_1\"></canvas>";
-	div_html+="<canvas id=\"gauge_temp_2\"></canvas>";
+	div_html=gauge_timestamp(result[0]["date"]);
+	div_html+=gauge_canvas("gauge_temp_1");
+	div_html+=gauge_canvas("gauge_temp_2");
     $("#draw_gauge_temperature").html(div_html);
     var radial1 = new RadialGauge({
 							renderTo: 'gauge_temp_1',
@@ -188,14 +195,14 @@ $.ajax({url: "/temperature", success: function(result){
 								{ from: 80, to: 95, color: 'rgba(150,100,0,.25)' },
 								{ from: 95, to: 110, color: 'rgba(200,100,0,.25)' },
 							],
-							colorPlate: '#222',
-							colorMajorTicks: '#f5f5f5',
-							colorMinorTicks: '#ddd',
-							colorTitle: '#fff',
-							colorUnits: '#ccc',
-							colorNumbers: '#eee',
-							colorNeedle: 'rgba(240, 128, 128, 1)',
-							colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+							colorPlate: '#f8fafc',
+							colorMajorTicks: '#475569',
+							colorMinorTicks: '#94a3b8',
+							colorTitle: '#1e293b',
+							colorUnits: '#475569',
+							colorNumbers: '#334155',
+							colorNeedle: '#2563eb',
+							colorNeedleEnd: '#60a5fa',
 							valueBox: true,
 							animationRule: 'bounce',
 							animationDuration: 500
@@ -223,14 +230,14 @@ $.ajax({url: "/temperature", success: function(result){
 								{ from: 80, to: 95, color: 'rgba(150,100,0,.25)' },
 								{ from: 95, to: 110, color: 'rgba(200,100,0,.25)' },
 							],
-							colorPlate: '#222',
-							colorMajorTicks: '#f5f5f5',
-							colorMinorTicks: '#ddd',
-							colorTitle: '#fff',
-							colorUnits: '#ccc',
-							colorNumbers: '#eee',
-							colorNeedle: 'rgba(240, 128, 128, 1)',
-							colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+							colorPlate: '#f8fafc',
+							colorMajorTicks: '#475569',
+							colorMinorTicks: '#94a3b8',
+							colorTitle: '#1e293b',
+							colorUnits: '#475569',
+							colorNumbers: '#334155',
+							colorNeedle: '#2563eb',
+							colorNeedleEnd: '#60a5fa',
 							valueBox: true,
 							animationRule: 'bounce',
 							animationDuration: 500
@@ -270,9 +277,8 @@ function draw_gauge_voltage(){
     //console.log(result);
     
     //console.log(result["date"]);
-	div_html=""
-	div_html+=new Date(result["date"]).toString()+"</br>"
-	div_html+="<canvas id=\"gauge_voltage\"></canvas>";
+	div_html=gauge_timestamp(result["date"]);
+	div_html+=gauge_canvas("gauge_voltage");
     $("#draw_gauge_voltage").html(div_html);
     var radial1 = new RadialGauge({
 							renderTo: 'gauge_voltage',
@@ -292,14 +298,14 @@ function draw_gauge_voltage(){
 								{ from: 20, to: 30, color: 'rgba(0,155,0,.15)' },
 								{ from: 30, to: 40, color: 'rgba(255,30,0,.25)' }
 							],
-							colorPlate: '#222',
-							colorMajorTicks: '#f5f5f5',
-							colorMinorTicks: '#ddd',
-							colorTitle: '#fff',
-							colorUnits: '#ccc',
-							colorNumbers: '#eee',
-							colorNeedle: 'rgba(240, 128, 128, 1)',
-							colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+							colorPlate: '#f8fafc',
+							colorMajorTicks: '#475569',
+							colorMinorTicks: '#94a3b8',
+							colorTitle: '#1e293b',
+							colorUnits: '#475569',
+							colorNumbers: '#334155',
+							colorNeedle: '#2563eb',
+							colorNeedleEnd: '#60a5fa',
 							valueBox: true,
 							animationRule: 'bounce',
 							animationDuration: 500
@@ -312,12 +318,11 @@ function draw_gauge_ac(){
     $.ajax({url: "/ac", success: function(result){
     //console.log(result);
     //console.log(result["date"]);
-    div_html=""
-    div_html+=new Date(result["date"]).toString()+"</br>"
-    div_html+="<canvas id=\"gauge_ac_voltage\"></canvas>";
-    div_html+="<canvas id=\"gauge_ac_current\"></canvas>";
-    div_html+="<canvas id=\"gauge_ac_power\"></canvas>";
-    div_html+="<canvas id=\"gauge_ac_energy\"></canvas>";
+    div_html=gauge_timestamp(result["date"]);
+    div_html+=gauge_canvas("gauge_ac_voltage");
+    div_html+=gauge_canvas("gauge_ac_current");
+    div_html+=gauge_canvas("gauge_ac_power");
+    div_html+=gauge_canvas("gauge_ac_energy");
     $("#draw_gauge_ac").html(div_html);
     var radial1 = new RadialGauge({
                             renderTo: 'gauge_ac_voltage',
@@ -337,14 +342,14 @@ function draw_gauge_ac(){
                                 { from: 160, to: 240, color: 'rgba(0,155,0,.15)' },
                                 { from: 240, to: 320, color: 'rgba(255,30,0,.25)' }
                             ],
-                            colorPlate: '#222',
-                            colorMajorTicks: '#f5f5f5',
-                            colorMinorTicks: '#ddd',
-                            colorTitle: '#fff',
-                            colorUnits: '#ccc',
-                            colorNumbers: '#eee',
-                            colorNeedle: 'rgba(240, 128, 128, 1)',
-                            colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                            colorPlate: '#f8fafc',
+                            colorMajorTicks: '#475569',
+                            colorMinorTicks: '#94a3b8',
+                            colorTitle: '#1e293b',
+                            colorUnits: '#475569',
+                            colorNumbers: '#334155',
+                            colorNeedle: '#2563eb',
+                            colorNeedleEnd: '#60a5fa',
                             valueBox: true,
                             animationRule: 'bounce',
                             animationDuration: 500
@@ -369,14 +374,14 @@ function draw_gauge_ac(){
                                 { from: 2, to: 3, color: 'rgba(0,155,0,.15)' },
                                 { from: 3, to: 4, color: 'rgba(255,30,0,.25)' }
                             ],
-                            colorPlate: '#222',
-                            colorMajorTicks: '#f5f5f5',
-                            colorMinorTicks: '#ddd',
-                            colorTitle: '#fff',
-                            colorUnits: '#ccc',
-                            colorNumbers: '#eee',
-                            colorNeedle: 'rgba(240, 128, 128, 1)',
-                            colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                            colorPlate: '#f8fafc',
+                            colorMajorTicks: '#475569',
+                            colorMinorTicks: '#94a3b8',
+                            colorTitle: '#1e293b',
+                            colorUnits: '#475569',
+                            colorNumbers: '#334155',
+                            colorNeedle: '#2563eb',
+                            colorNeedleEnd: '#60a5fa',
                             valueBox: true,
                             animationRule: 'bounce',
                             animationDuration: 500
@@ -403,14 +408,14 @@ function draw_gauge_ac(){
                                 { from: 400, to: 500, color: 'rgba(255,100,0,.25)' },
                                 { from: 500, to: 600, color: 'rgba(255,30,0,.25)' }
                             ],
-                            colorPlate: '#222',
-                            colorMajorTicks: '#f5f5f5',
-                            colorMinorTicks: '#ddd',
-                            colorTitle: '#fff',
-                            colorUnits: '#ccc',
-                            colorNumbers: '#eee',
-                            colorNeedle: 'rgba(240, 128, 128, 1)',
-                            colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                            colorPlate: '#f8fafc',
+                            colorMajorTicks: '#475569',
+                            colorMinorTicks: '#94a3b8',
+                            colorTitle: '#1e293b',
+                            colorUnits: '#475569',
+                            colorNumbers: '#334155',
+                            colorNeedle: '#2563eb',
+                            colorNeedleEnd: '#60a5fa',
                             valueBox: true,
                             animationRule: 'bounce',
                             animationDuration: 500
@@ -438,14 +443,14 @@ function draw_gauge_ac(){
                                 { from: floor_energy_val+600, to: floor_energy_val+800, color: 'rgba(255,230,0,.25)' },
                                 { from: floor_energy_val+800, to: floor_energy_val+1000, color: 'rgba(255,30,0,.25)' }
                             ],
-                            colorPlate: '#222',
-                            colorMajorTicks: '#f5f5f5',
-                            colorMinorTicks: '#ddd',
-                            colorTitle: '#fff',
-                            colorUnits: '#ccc',
-                            colorNumbers: '#eee',
-                            colorNeedle: 'rgba(240, 128, 128, 1)',
-                            colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                            colorPlate: '#f8fafc',
+                            colorMajorTicks: '#475569',
+                            colorMinorTicks: '#94a3b8',
+                            colorTitle: '#1e293b',
+                            colorUnits: '#475569',
+                            colorNumbers: '#334155',
+                            colorNeedle: '#2563eb',
+                            colorNeedleEnd: '#60a5fa',
                             valueBox: true,
                             animationRule: 'bounce',
                             animationDuration: 500

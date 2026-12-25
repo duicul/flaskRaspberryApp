@@ -162,6 +162,10 @@ a {
     gap: 20px;
 }
 
+.gauge-grid--full {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .gauge-grid > div,
 #draw_gauge_temperature,
 #draw_gauge_voltage,
