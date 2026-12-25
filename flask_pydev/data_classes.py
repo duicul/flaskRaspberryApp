@@ -4,6 +4,7 @@ Created on Jul 28, 2020
 @author: duicul
 '''
 import sqlite3
+import time
 import logging 
 import traceback
 import requests
@@ -339,9 +340,10 @@ class Voltage_Data(Table_Data):
         except:
             logging.getLogger(self.logger_name).error(str(traceback.format_exc()))
     
-    def poll_value(self,home_station_url,timeout=10):
+    def poll_value(self,home_station_url,timeout=10,session=None):
         try:
-            volt = [requests.get(home_station_url+"/voltage",timeout=timeout).json()["volt1"] for i in range(4)]
+            requester=session if session is not None else requests
+            volt = [requester.get(home_station_url+"/voltage",timeout=timeout).json()["volt1"] for i in range(4)]
         except:
                 logging.getLogger(self.logger_name).error(str(traceback.format_exc()))
                 return
@@ -400,9 +402,10 @@ class AC_Data(Table_Data):
         except:
             logging.getLogger(self.logger_name).error(str(traceback.format_exc()))
     
-    def poll_value(self,home_station_url,timeout=10):
+    def poll_value(self,home_station_url,timeout=10,session=None):
         try:
-            ac = [requests.get(home_station_url+"/ac",timeout=timeout).json() for i in range(4)]
+            requester=session if session is not None else requests
+            ac = [requester.get(home_station_url+"/ac",timeout=timeout).json() for i in range(4)]
         except:
                 logging.getLogger(self.logger_name).error(str(traceback.format_exc()))
                 return
@@ -476,22 +479,28 @@ class Temperature_Split_Data(Table_Data):
             self.insert(1,temp_rec[2], temp_rec[1])
             self.insert(2,temp_rec[3], temp_rec[1])
     
-    def poll_value(self,home_station_url,timeout=10):
+    def poll_value(self,home_station_url,timeout=10,session=None,
+                   max_attempts=30,retry_delay=0,max_retry_delay=2):
         i=0
         temp1=-127
         temp2=-127
         self.remove_wrong_value()
-        while (temp1==-127 or temp2==-127 or temp1 == temp2) and i<30:
+        requester=session if session is not None else requests
+        while (temp1==-127 or temp2==-127 or temp1 == temp2) and i<max_attempts:
             i=i+1
             try:
-                temp = requests.get(home_station_url+"/temperature",timeout=timeout).json()
+                temp = requester.get(home_station_url+"/temperature",timeout=timeout).json()
             except:
                 logging.getLogger(self.logger_name).error(str(traceback.format_exc()))
-                return 
+                if i < max_attempts:
+                    time.sleep(min(retry_delay*(2**(i-1)),max_retry_delay))
+                continue
             if temp1 == -127 or temp1 == temp2:
                 temp1=float(temp["temp1"]) if (float(temp["temp1"])!=-127 and ("temp1_addr" in temp.keys()) and temp["temp1_addr"]) else temp1
             if temp2 == -127 or temp1 == temp2:
                 temp2=float(temp["temp2"]) if (float(temp["temp2"])!=-127 and ("temp2_addr" in temp.keys()) and temp["temp2_addr"]) else temp2
+            if (temp1==-127 or temp2==-127 or temp1 == temp2) and i < max_attempts:
+                time.sleep(min(retry_delay*(2**(i-1)),max_retry_delay))
             
         logging.getLogger(self.logger_name).info("Temperature_Split_Data polled temperature"+str(home_station_url)+" result: "+str(temp1)+" "+str(temp2)+" "+str(i)+"tries")
         try:
@@ -610,22 +619,30 @@ class Temperature_Split_Data(Table_Data):
 
 class Outside_Data(Temperature_Split_Data):
     
-    def poll_value(self):
+    def __init__(self,database,logger_name):
+        super().__init__(database,logger_name)
+        self.weather_config=self._load_weather_config()
+
+    def _load_weather_config(self):
         city=""
         api_key=""
         try:
-            file=open("json/config_weather.json","r")
-            file_json=json.load(file)
-            file.close()
+            with open("json/config_weather.json","r") as file:
+                file_json=json.load(file)
             city=file_json["city"]
             api_key=file_json["api_key"]
         except:
             file_json={"api_key":"random","city":"random"}
-            file=open("json/config_weather.json","w")
-            json.dump(file_json,file)
-            file.close()
+            with open("json/config_weather.json","w") as file:
+                json.dump(file_json,file)
+            city=file_json["city"]
+            api_key=file_json["api_key"]
+        return city,api_key
+
+    def poll_value(self,session=None):
+        city,api_key=self.weather_config
         
-        weat=Weather(api_key,city,'werkzeug')
+        weat=Weather(api_key,city,'werkzeug',session=session)
         data=weat.request_data()
         try:
             temp=data["current"]["temp_c"]

@@ -452,8 +452,9 @@ class PowLand_Data(Table_Data):
             return result[0][0]
         return None
     
-    def poll_value(self, powmr_url, timeout=10, mock=True):
+    def poll_value(self, powmr_url, timeout=10, mock=True, session=None):
         headers = {}
+        requester=session if session is not None else requests
         if mock:
             powmr_data = mock_value
             powmr_data_energy = mock_energy_value
@@ -461,10 +462,10 @@ class PowLand_Data(Table_Data):
             try:
                 logging.getLogger(self.logger_name).info("powmr sending requests")
                 print(powmr_url + "/modbus")
-                powmr_data = requests.get(powmr_url + "/modbus", headers=headers, timeout=timeout).json()
+                powmr_data = requester.get(powmr_url + "/modbus", headers=headers, timeout=timeout).json()
                 #print(str(powmr_data))
                 print(str(powmr_data)+ "/modbus_energy_clean")
-                powmr_data_energy = requests.get(powmr_url + "/modbus_energy_clean", headers=headers, timeout=timeout).json()
+                powmr_data_energy = requester.get(powmr_url + "/modbus_energy_clean", headers=headers, timeout=timeout).json()
                 #print(str(powmr_data))
                 logging.getLogger(self.logger_name).info("requests sent")
             except Exception as e:

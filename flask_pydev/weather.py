@@ -9,15 +9,17 @@ import traceback
 
 class Weather:
     
-    def __init__(self,api_key,city,logger_name):
+    def __init__(self,api_key,city,logger_name,session=None):
         self.api_key=api_key
         self.city=city
         self.logger_name=logger_name
+        self.session=session
         
     def request_data(self):
         try:
             req_url="http://api.weatherapi.com/v1/current.json?key="+str(self.api_key)+"&q="+str(self.city)+"&aqi=no"
-            r = requests.get(req_url)
+            requester=self.session if self.session is not None else requests
+            r = requester.get(req_url)
             #print(req_url)
         except:
             #print(str(traceback.format_exc()))
