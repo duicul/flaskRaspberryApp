@@ -12,12 +12,6 @@
 <meta content="utf-8" http-equiv="encoding">
 <!--<script src="//cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script>--> 
 <script src="/static/js/gauge.min.js"></script>
-<style>
-.settingscol{
-background-color:rgb(100,120,180);
-}
-
-</style>
 <title>Home Station PowMr</title>
 </head>
 <body onload="init();">
@@ -35,92 +29,73 @@ background-color:rgb(100,120,180);
     </div>
 </nav>
 
-<div class="row">
-    <div class="col-md-1">
-    </div>
-    <div class="col-md-1">
-        <button type="button" class="btn btn-primary" onclick="force_refresh();">Force refresh</button>
-    </div>
-    <div class="col-md-10" id="weather_status">
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-1">
-    </div>
-    <div class="col-md-8">
-        <div class="row">
-            <!--<div class="col-2"></div>-->
-            <div class="col" >
-                <h3>Temperatures: </h3>
-                <div id="draw_gauge_temperature"></div>
-            </div>
-            <div class="col" >
-                <h3>Voltages: </h3>
-                <div id="draw_gauge_voltage"></div>
-            </div>
+<main class="app-shell">
+    <header class="page-heading">
+        <h1>PowMr dashboard</h1>
+        <p>Live inverter readings and historical power data.</p>
+    </header>
+    <div class="dashboard-grid">
+        <div class="dashboard-main">
+            <section class="card">
+                <div class="card__header">
+                    <h2>Live readings</h2>
+                    <button type="button" class="refresh-button" onclick="force_refresh();">Refresh readings</button>
+                </div>
+                <div class="card__body">
+                    <div class="weather-panel" id="weather_status" aria-live="polite"></div>
+                    <div class="gauge-grid">
+                        <div><h3>Temperatures</h3><div id="draw_gauge_temperature"></div></div>
+                        <div><h3>Battery voltage</h3><div id="draw_gauge_voltage"></div></div>
+                    </div>
+                    <div style="margin-top:24px;"><h3>AC power</h3><div id="draw_gauge_ac"></div></div>
+                </div>
+            </section>
+            <section class="card graph-card">
+                <div class="card__header"><h2>Measurement history</h2></div>
+                <div class="card__body"><div id="graph"></div></div>
+            </section>
         </div>
-        <div class="row">
-            <!--<div class="col-2"></div>-->
-            <div class="col" >
-                <h3>AC: </h3>
-                <div id="draw_gauge_ac"></div>
-            </div>
-        </div>
-        <div class="row">
-            <!--<div class="col-2"></div>-->
-            <div class="col" >
-                <h3>Measurement: </h3>
-                <div id="graph" style="height: 500px; width: 100%;"></div>
-            </div>
-        </div>
+        <aside class="dashboard-sidebar">
+            <section class="card control-card">
+                <div class="card__header"><h2>Graph controls</h2></div>
+                <div class="card__body">
+                    <div class="control-section">
+                        <h3>Range</h3>
+                        <div class="form-grid">
+                            <div class="date-range">
+                                <div class="form-row"><label for="fdate">From</label><input type="date" id="fdate"></div>
+                                <div class="form-row"><label for="ldate">To</label><input type="date" id="ldate"></div>
+                            </div>
+                            <button type="button" class="btn full-width" onclick="draw_graph_all(true,false);">Display between dates</button>
+                            <div class="date-range">
+                                <div class="form-row"><label for="date1">First date</label><input type="date" id="date1"></div>
+                                <div class="form-row"><label for="date2">Second date</label><input type="date" id="date2"></div>
+                            </div>
+                            <button type="button" class="btn full-width" onclick="draw_graph_all(false,true);">Compare dates</button>
+                            <div class="form-row">
+                                <label for="items_interval">Time period</label>
+                                <select id="items_interval">
+                                    <option value="0">Current Day</option><option value="1">1 Day</option><option value="2">2 Days</option>
+                                    <option value="3">3 Days</option><option value="4">4 Days</option><option value="5">5 Days</option>
+                                    <option value="6">6 Days</option><option value="7">7 Days</option><option value="8">8 Days</option>
+                                    <option value="9">9 Days</option><option value="10">10 Days</option><option value="1m">Last Month</option>
+                                    <option value="2m">Last 2 Months</option><option value="3m">Last 3 Months</option><option value="-1">All</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn full-width" onclick="draw_graph_all(false,false);">Display graph</button>
+                        </div>
+                    </div>
+                    <div class="control-section">
+                        <h3>Measurements</h3>
+                        <div class="options-list" id="temp_volt_opt"></div>
+                        <div class="options-list" id="ac_opt"></div>
+                    </div>
+                </div>
+            </section>
+        </aside>
     </div>
-
-    <div class="col-md-3">
-        <div class="row">
-            <div class="col" >
-                <input type="date" id="fdate">
-                <input type="date" id="ldate"><br/>
-                <button type="button" class="btn btn-primary" onclick="draw_graph_all(true,false);">Display Graph Between</button><br/>
-                <input type="date" id="date1">
-                <input type="date" id="date2"><br/>
-                <button type="button" class="btn btn-primary" onclick="draw_graph_all(false,true);">Display Graph Compare</button><br/>
-                <select id="items_interval">
-                    <option value="0">Current Day</option>
-                    <option value="1">1 Day</option>
-                    <option value="2">2 Days</option>
-                    <option value="3">3 Days</option>
-                    <option value="4">4 Days</option>
-                    <option value="5">5 Days</option>
-                    <option value="6">6 Days</option>
-                    <option value="7">7 Days</option>
-                    <option value="8">8 Days</option>
-                    <option value="9">9 Days</option>
-                    <option value="10">10 Days</option>
-                    <option value="1m">Last Month</option>
-                    <option value="2m">Last 2 Months</option>
-                    <option value="3m">Last 3 Months</option>
-                    <option value="-1">All</option>
-                </select>
-                <button type="button" class="btn btn-primary" onclick="draw_graph_all(false,false);">Display Graph</button> <br/>
-                <div id="temp_volt_opt"></div>
-                <div id="ac_opt"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row" >
-    <div class="col-md-1" ></div>
-    <div class="col-md-10" >
-        
-    </div>
-</div>
-<div class="row">
-     <div class="col-md-1" ></div>
-    <div class="col-md-10" id="rpi_data">
-    </div>
-</div>
+    <section class="card" id="rpi_data" aria-live="polite"></section>
+</main>
 <script src="/static/js/home_measure_powmr.js"></script>
 </body>
 </html>

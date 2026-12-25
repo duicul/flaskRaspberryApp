@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <script src="/static/js/bootstrap.bundle.min.js"></script>
 <script src="/static/js/jquery.canvasjs.min.js"></script>
 <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+<link rel="stylesheet" href="/static/css/home_measure.css">
 <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
 <meta content="utf-8" http-equiv="encoding">
 <script src="//cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script> 
-<style>
-.settingscol{
-background-color:rgb(100,120,180);
-}
-
-</style>
 </head>
 <body onload="load_countries();draw_gauge();">
-  <div id="graphdiv"></div>
+  <main class="app-shell">
+    <section class="card">
+      <div class="card__header"><h2>Gauge</h2></div>
+      <div class="card__body"><div id="graphdiv"></div></div>
+    </section>
+  </main>
 <script src="/static/js/hello.js?v=1.14"></script>
 </body>
 </html>

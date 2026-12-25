@@ -26,6 +26,14 @@ body {
         radial-gradient(circle at 90% 0%, rgba(37, 99, 235, 0.10), transparent 28rem),
         var(--page-bg);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+}
+
+img,
+canvas,
+video {
+    max-width: 100%;
+    height: auto;
 }
 
 a {
@@ -150,7 +158,7 @@ a {
 
 .gauge-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
     gap: 20px;
 }
 
@@ -164,8 +172,9 @@ a {
 .gauge-item {
     display: grid;
     place-items: center;
-    min-width: 180px;
-    padding: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     background: linear-gradient(145deg, #ffffff, #f8fafc);
@@ -174,11 +183,13 @@ a {
 
 .gauge-item canvas {
     display: block;
+    width: 100%;
     max-width: 100%;
 }
 
 .gauge-timestamp {
     width: 100%;
+    grid-column: 1 / -1;
     margin: 0 0 12px;
     color: var(--muted);
     font-size: 0.78rem;
@@ -196,16 +207,28 @@ a {
 #draw_gauge_temperature,
 #draw_gauge_voltage,
 #draw_gauge_ac {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
     gap: 12px;
     overflow: hidden;
+}
+
+#draw_gauge_temperature {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#draw_gauge_voltage {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#draw_gauge_ac {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: stretch;
 }
 
 #draw_gauge_temperature canvas,
 #draw_gauge_voltage canvas,
 #draw_gauge_ac canvas {
+    width: 100%;
     max-width: 100%;
     height: auto !important;
 }
@@ -223,7 +246,7 @@ a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 9px 14px;
     border: 0;
     border-radius: 9px;
@@ -298,7 +321,8 @@ a {
 .form-row select,
 .form-control {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
+    font-size: 16px;
     padding: 9px 11px;
     border: 1px solid #cbd5e1;
     border-radius: 9px;
@@ -329,6 +353,49 @@ a {
     margin-top: 12px;
 }
 
+.measurement-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.measurement-table th,
+.measurement-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.measurement-table th {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.measurement-table th:last-child,
+.measurement-table td:last-child {
+    width: 62px;
+    text-align: center;
+}
+
+.measurement-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.measurement-table label {
+    display: block;
+    cursor: pointer;
+}
+
+.measurement-table input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
 .options-list input[type="checkbox"] {
     margin-right: 8px;
 }
@@ -339,11 +406,36 @@ a {
     font-weight: 500;
 }
 
+#main_menu {
+    display: grid;
+    gap: 12px;
+}
+
+#main_menu select,
+#main_menu input[type="text"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 16px;
+}
+
+#main_menu .btn {
+    width: 100%;
+}
+
+#dataregions {
+    overflow-wrap: anywhere;
+}
+
 .graph-card .card__body {
     padding-top: 8px;
 }
 
 #graph {
+    height: 500px;
     min-height: 500px;
     border-radius: 12px;
     overflow: hidden;
@@ -355,6 +447,7 @@ a {
 
 #rpi_data {
     margin-top: 24px;
+    overflow-wrap: anywhere;
 }
 
 .auth-page {
@@ -422,6 +515,7 @@ a {
     border: 1px solid var(--border);
     border-radius: 9px;
     background: var(--surface-soft);
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
@@ -453,6 +547,72 @@ a {
 }
 
 @media (max-width: 560px) {
+    .app-nav__inner {
+        gap: 10px;
+        padding: 12px 0;
+    }
+
+    .app-nav__links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        overflow: visible;
+    }
+
+    .app-nav__links a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .app-nav__links .nav-logout {
+        grid-column: 1 / -1;
+        margin-left: 0;
+    }
+
+    .page-heading {
+        margin-bottom: 18px;
+    }
+
+    .page-heading h1 {
+        font-size: 1.75rem;
+    }
+
+    .dashboard-main,
+    .dashboard-sidebar {
+        gap: 16px;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .card__header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .card__header .refresh-button,
+    .card__header .btn {
+        width: 100%;
+    }
+
+    .gauge-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #draw_gauge_temperature {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #draw_gauge_ac {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .app-shell,
     .app-nav__inner {
         width: min(100% - 24px, 1180px);
@@ -474,6 +634,28 @@ a {
     }
 
     #graph {
+        height: 420px;
         min-height: 420px;
+    }
+
+    .measurement-table th,
+    .measurement-table td {
+        padding: 10px 8px;
+    }
+
+    .auth-page {
+        padding: 16px 12px;
+    }
+
+    .auth-card .card__body {
+        padding-top: 24px;
+        padding-bottom: 24px;
+    }
+}
+
+@media (max-width: 380px) {
+    #draw_gauge_temperature,
+    #draw_gauge_ac {
+        grid-template-columns: 1fr;
     }
 }

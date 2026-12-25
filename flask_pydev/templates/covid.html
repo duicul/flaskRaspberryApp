@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <script src="/static/js/jquery.canvasjs.min.js"></script>
 
@@ -8,38 +9,51 @@
 <script src="/static/js/bootstrap.js"></script>-->
 
 <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+<link rel="stylesheet" href="/static/css/home_measure.css">
 <script src="/static/js/bootstrap.bundle.min.js"></script>
 
 <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
 <meta content="utf-8" http-equiv="encoding">
-<style>
-.settingscol{
-background-color:rgb(100,120,180);
-}
-
-</style>
 <title>Covid data</title>
 </head>
 <body onload="load_main_menu();">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        {% if name=="anonymous" %}
-        <div class="navbar-brand">Try to login</div>
-        {%else%}
-        <font color="blue" class="ms-auto link">{{name}}</font>
-        <a class="btn btn-primary" href="/logout">Logout</a>
-        {%endif%}
-    </nav> 
-     <div class="row">
-    <div class="col-md-1"></div>
-    <div class="col-md-3">
-        <div id="main_menu"></div>
-    </div>
-    <div class="col-md-8 settingscol">
-        <div id="graph"  style="width: 100%;"></div>
-        <br/>
-        <div id="dataregions"></div>
-    </div>
-    </div>  
+    <nav class="app-nav" aria-label="Primary navigation">
+        <div class="app-nav__inner">
+            <a class="brand" href="/home_station">Home Station</a>
+            <div class="app-nav__links">
+                {% if name=="anonymous" %}
+                <a href="/home_station">Try to login</a>
+                {%else%}
+                <a href="/home_station">{{name}}</a>
+                <a class="nav-logout" href="/logout">Logout</a>
+                {%endif%}
+            </div>
+        </div>
+    </nav>
+    <main class="app-shell">
+        <header class="page-heading">
+            <h1>COVID data</h1>
+            <p>Explore regional case data and trends.</p>
+        </header>
+        <div class="dashboard-grid">
+            <div class="dashboard-main">
+                <section class="card graph-card">
+                    <div class="card__header"><h2>Trend graph</h2></div>
+                    <div class="card__body"><div id="graph"></div></div>
+                </section>
+                <section class="card">
+                    <div class="card__header"><h2>Regional data</h2></div>
+                    <div class="card__body"><div id="dataregions"></div></div>
+                </section>
+            </div>
+            <aside class="dashboard-sidebar">
+                <section class="card control-card">
+                    <div class="card__header"><h2>Data controls</h2></div>
+                    <div class="card__body"><div id="main_menu"></div></div>
+                </section>
+            </aside>
+        </div>
+    </main>
 
 <script src="/static/js/hello.js?v=1.14"></script>
 </body>

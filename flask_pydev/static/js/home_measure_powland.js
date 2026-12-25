@@ -140,6 +140,113 @@
         return '<div class="gauge-timestamp">Updated ' + date.toLocaleString() + '</div>';
     }
 
+    function escape_html(value) {
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function format_measurement_name(name) {
+        var names = {
+            "AverageInverterPower": "Inverter power",
+            "AverageInverterPower_Average": "Average inverter power",
+            "AverageMainsPower": "Mains power",
+            "AverageMainsPower_Average": "Average mains power",
+            "BatteryAveragePower": "Battery power",
+            "BatteryAveragePower_Average": "Average battery power",
+            "InverterChargingPower": "Inverter charging power",
+            "InverterChargingPower_Average": "Average inverter charging power",
+            "OutputActivePower": "Output active power",
+            "OutputActivePower_Average": "Average output active power",
+            "OutputApparentPower": "Output apparent power",
+            "OutputApparentPower_Average": "Average output apparent power",
+            "PVAveragePower": "Solar power",
+            "PVAveragePower_Average": "Average solar power",
+            "PVChargingAveragePower": "PV charging power",
+            "PVChargingAveragePower_Average": "Average PV charging power",
+            "EffectiveMainsVoltage": "Mains voltage",
+            "EffectiveInverterVoltage": "Inverter voltage",
+            "OutputEffectiveVoltage": "Output voltage",
+            "BatteryAverageVoltage": "Battery voltage",
+            "PVAverageVoltage": "Solar voltage",
+            "BatteryAverageCurrent": "Battery current",
+            "PVAverageCurrent": "Solar current",
+            "BatteryStateOfCharge": "Battery charge",
+            "BatteryStateOfChargeReal": "Estimated battery charge",
+            "InverterTemperature": "Inverter temperature",
+            "DCDCTemperature": "DCDC temperature",
+            "LoadPercentage": "Load",
+            "OperationMode": "Operation mode",
+            "MainsFrequency": "Mains frequency",
+            "InverterFrequency": "Inverter frequency",
+            "OutputFrequency": "Output frequency",
+            "energyhour": "Hourly energy",
+            "energyday": "Daily energy",
+            "energyweek": "Weekly energy",
+            "energymonth": "Monthly energy",
+            "energyyear": "Yearly energy"
+        };
+
+        if (names[name]) {
+            return names[name];
+        }
+
+        return name
+            .replace(/_/g, " ")
+            .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+            .replace(/\bPV\b/g, "PV")
+            .replace(/\b\w/g, function(letter) {
+                return letter.toUpperCase();
+            });
+    }
+
+    function is_energy_measurement(name) {
+        return String(name).toLowerCase().indexOf("energy") !== -1;
+    }
+
+    function infer_measurement_unit(name) {
+        var normalized = String(name).toLowerCase();
+        if (normalized.indexOf("energy") !== -1) {
+            return "Energy";
+        }
+        if (normalized.indexOf("power") !== -1) {
+            return "Power (W)";
+        }
+        if (normalized.indexOf("voltage") !== -1) {
+            return "Voltage (V)";
+        }
+        if (normalized.indexOf("current") !== -1) {
+            return "Current (A)";
+        }
+        if (normalized.indexOf("temperature") !== -1) {
+            return "Temperature (C)";
+        }
+        if (normalized.indexOf("frequency") !== -1) {
+            return "Frequency (Hz)";
+        }
+        if (normalized.indexOf("stateofcharge") !== -1 ||
+            normalized.indexOf("loadpercentage") !== -1 ||
+            normalized.indexOf("percentage") !== -1) {
+            return "Percentage (%)";
+        }
+        if (normalized.indexOf("operationmode") !== -1) {
+            return "Mode";
+        }
+        return "Value";
+    }
+
+    function measurement_option_row(kind, key, label, index) {
+        var safeKey = escape_html(key);
+        var id = "measurement-" + kind + "-" + index;
+        return '<tr>' +
+            '<td><label for="' + id + '">' + escape_html(label) + '</label></td>' +
+            '<td><input type="checkbox" id="' + id + '" data-kind="' + kind + '" data-key="' + safeKey + '"></td>' +
+            '</tr>';
+    }
+
     
     function show_opt() {
         data = "";
@@ -195,15 +302,14 @@
         $.ajax({
             url: "/home_station/powland_cols",
             success: function(result) {
-                data = "";
+                data = '<table class="measurement-table">' +
+                    '<thead><tr><th>Measurement</th><th>Plot</th></tr></thead><tbody>';
                 
                 for (var i = 0; i < result.length; i++) {
                     col = result[i];
                     //console.log(col);
                     if (col.type == "REAL" && !ac_skip.includes(col.name)) {
-                        checked = false;
-                        data += "<input type=\"checkbox\" " + checked + " onchange=\"check_state_ac('" + col.name + "',this)\">";
-                        data += "<label>" + col.name + "</label></br>";
+                        data += measurement_option_row("measurement", col.name, format_measurement_name(col.name), i);
                     }
 
                 }
@@ -212,15 +318,19 @@
                     key = ac_powland_opt_keys[i1];
                     col=ac_powland_opt[key];
                     //console.log(col);
-                    checked = false;
-                        data += "<input type=\"checkbox\" " + checked + " onchange=\"check_state_ac_energy('" + key + "',this)\">";
-                        data += "<label>" + col.name + "</label></br>";
-                    
+                    data += measurement_option_row("energy", key, format_measurement_name(key), i1);
 
                 }
+                data += "</tbody></table>";
                 //console.log(result);
                 //console.log("data "+data);
                 $("#ac_opt").html(data);
+                $("#ac_opt").find("input[data-kind='measurement']").on("change", function() {
+                    check_state_ac($(this).attr("data-key"), this);
+                });
+                $("#ac_opt").find("input[data-kind='energy']").on("change", function() {
+                    check_state_ac_energy($(this).attr("data-key"), this);
+                });
                 if (onComplete) {
                     onComplete();
                 }
@@ -1536,6 +1646,7 @@
                 ac_opt_powland_keys = Object.keys(ac_opt_powland);
                 ac_powland_opt_keys = Object.keys(ac_powland_opt);
                 var chartPalette = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6", "#ec4899"];
+                var primaryUnits = [];
                 var graph_ind = 0;
                 data_array_powland = [];
                 showkeys_graph_position = {}
@@ -1550,16 +1661,20 @@
                 } 
                 console.log(showKeys);
                 for (var i = 0; i < showKeys.length; i++) {
+                    var isEnergy = is_energy_measurement(showKeys[i]);
                     data_array_powland[i] = {
                         type: "line",
-                        axisYType: "secondary",
-                        name: showKeys[i],
+                        axisYType: isEnergy ? "secondary" : "primary",
+                        name: format_measurement_name(showKeys[i]),
                         showInLegend: true,
                         markerSize: 2,
                         markerType: "circle",
                         lineThickness: 2,
                         color: chartPalette[i % chartPalette.length],
                         dataPoints: []
+                    }
+                    if (!isEnergy) {
+                        primaryUnits.push(infer_measurement_unit(showKeys[i]));
                     }
                     showkeys_graph_position[showKeys[i]] = i;
                 }
@@ -1569,7 +1684,7 @@
                         data_array_powland[j] = {
                             type: "column",
                             axisYType: "secondary",
-                            name: energy_cols[q]+"_"+showKeys_energy[t-i],
+                            name: format_measurement_name(energy_cols[q]) + " - " + format_measurement_name(showKeys_energy[t-i]),
                             showInLegend: true,
                             markerSize: 0,
                             color: chartPalette[j % chartPalette.length],
@@ -1607,6 +1722,14 @@
                     }
                 }
                 console.log(data_array_powland);
+                var uniquePrimaryUnits = primaryUnits.filter(function(unit, index) {
+                    return primaryUnits.indexOf(unit) === index;
+                });
+                var primaryAxisTitle = uniquePrimaryUnits.length === 1 ?
+                    uniquePrimaryUnits[0] :
+                    (uniquePrimaryUnits.length > 1 ? "Mixed units" : "Selected values");
+                var hasPrimarySeries = primaryUnits.length > 0;
+                var hasEnergySeries = showKeys.some(is_energy_measurement) || showKeys_energy.length > 0;
                 chart = new CanvasJS.Chart("graph", {
                     animationEnabled: true,
                     animationDuration: 450,
@@ -1652,19 +1775,29 @@
                     },
                     axisY: {
                         includeZero: true,
-                        gridThickness: 0,
-                        lineThickness: 0,
-                        tickLength: 0,
-                        labelFontColor: "transparent"
-                    },
-                    axisY2: {
-                        includeZero: true,
+                        title: hasPrimarySeries ? primaryAxisTitle : "",
+                        titleFontFamily: "Segoe UI",
+                        titleFontSize: 12,
+                        titleFontColor: "#475569",
                         gridColor: "#e2e8f0",
-                        gridThickness: 1,
+                        gridThickness: hasPrimarySeries ? 1 : 0,
                         lineThickness: 0,
                         tickLength: 0,
                         labelFontFamily: "Segoe UI",
-                        labelFontColor: "#64748b",
+                        labelFontColor: hasPrimarySeries ? "#64748b" : "transparent"
+                    },
+                    axisY2: {
+                        includeZero: true,
+                        title: hasEnergySeries ? "Energy (Wh/KWh)" : "",
+                        titleFontFamily: "Segoe UI",
+                        titleFontSize: 12,
+                        titleFontColor: "#475569",
+                        gridColor: "#e2e8f0",
+                        gridThickness: hasEnergySeries ? 1 : 0,
+                        lineThickness: 0,
+                        tickLength: 0,
+                        labelFontFamily: "Segoe UI",
+                        labelFontColor: hasEnergySeries ? "#64748b" : "transparent",
                         valueFormatString: "#,#0.##"
                     },
                     data: eval(data_array_powland) //eval(data_array)
