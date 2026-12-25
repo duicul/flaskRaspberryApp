@@ -1,50 +1,38 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>-->
 <script src="/static/js/jquery-3.5.1.min.js"></script>
-<!--<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa" crossorigin="anonymous"></script>-->
-<script src="/static/js/bootstrap.min.js"></script>
+<script src="/static/js/bootstrap.bundle.min.js"></script>
 <script src="/static/js/jquery.canvasjs.min.js"></script>
-<!--<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">-->
 <link rel="stylesheet" href="/static/css/bootstrap.min.css">
 <link rel="stylesheet" href="/static/css/home_measure.css">
 <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
 <meta content="utf-8" http-equiv="encoding">
 <!--<script src="//cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script>--> 
 <script src="/static/js/gauge.min.js"></script>
-<style>
-.settingscol{
-background-color:rgb(100,120,180);
-}
-
-</style>
 <title>Home Station Control</title>
 </head>
-<body onload="init();">
-
-<div class="row banner">
-    <div class="col-md-2">
-    
+<body>
+<nav class="app-nav" aria-label="Primary navigation">
+    <div class="app-nav__inner">
+        <a class="brand" href="/home_station">Home Station</a>
+        <div class="app-nav__links">
+            <a href="/home_station">Dashboard</a>
+            <a href="/home_station/config">Configuration</a>
+            <a href="/home_station/control">Control</a>
+            <a href="/home_station/login_attempt">Login activity</a>
+            <a class="nav-logout" href="/logout">Logout</a>
+        </div>
     </div>
-    <div class="col-md-1">
-        <a class="btn btn-primary" href="/logout">Logout</a>
-    </div>
-    <div class="col-md-1">
-        <a class="btn btn-primary" href="/home_station">Home</a>
-    </div>
-    <div class="col-md-1">
-        <a class="btn btn-primary" href="/home_station/config">Config</a>
-    </div>
-    <div class="col-md-1">
-        <a class="btn btn-primary" href="/home_station/control">Control</a>
-    </div>
-    <div class="col-md-1">
-        <a class="btn btn-primary" href="/home_station/login_attempt">Login Attempts</a>
-    </div>
-    <div class="col-md-5" >
-    </div>
-</div>
+</nav>
+<main class="app-shell">
+    <header class="page-heading">
+        <h1>Station controls</h1>
+        <p>Control actions are not configured for this station.</p>
+    </header>
+</main>
 <script src="/static/js/home_measure.js"></script>
 </body>
 </html>

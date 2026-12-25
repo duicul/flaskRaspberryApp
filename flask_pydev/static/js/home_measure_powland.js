@@ -131,7 +131,15 @@
     
     var energy_cols = ["AverageInverterEnergyTotal","AverageMainsEnergyTotal","BatteryAverageEnergyTotal","InverterChargingEnergyTotal","OutputActiveEnergyTotal","OutputApparentEnergyTotal","PVAverageEnergyTotal","PVChargingAverageEnergyTotal"];
     //['load_energy_total','pv_energy_total','t0026_total_energy_total','batt_energy_total','batt_energy_charge_total','batt_energy_discharge_total'];
-    
+    function gauge_canvas(id) {
+        return '<div class="gauge-item"><canvas id="' + id + '"></canvas></div>';
+    }
+
+    function gauge_timestamp(timestamp) {
+        var date = new Date(timestamp);
+        return '<div class="gauge-timestamp">Updated ' + date.toLocaleString() + '</div>';
+    }
+
     
     function show_opt() {
         data = "";
@@ -181,7 +189,7 @@
         });
     }
 
-    function show_opt_ac() {
+    function show_opt_ac(onComplete) {
 
 
         $.ajax({
@@ -213,6 +221,9 @@
                 //console.log(result);
                 //console.log("data "+data);
                 $("#ac_opt").html(data);
+                if (onComplete) {
+                    onComplete();
+                }
             }
         });
 
@@ -263,9 +274,8 @@
         draw_gauge_temperature();
         draw_gauge_voltage();
         draw_gauge_ac();
-        //draw_graph_all();
         show_opt();
-        show_opt_ac();
+        show_opt_ac(draw_graph_all);
         draw_weather();
         display_rpi_data();
         /*setInterval(function(){ draw_gauge_temperature();
@@ -300,11 +310,9 @@
 
                 //console.log(result[0]["date"])
                 //console.log(result[1]["date"])
-                div_html = ""
-                div_html += "Temperature " + result[0]["temp_id"] + " : " + new Date(result[0]["date"]).toString() + "</br>"
-                div_html += "Temperature " + result[1]["temp_id"] + " : " + new Date(result[1]["date"]).toString() + "</br>"
-                div_html += "<canvas id=\"gauge_temp_1\"></canvas>";
-                div_html += "<canvas id=\"gauge_temp_2\"></canvas>";
+                div_html = gauge_timestamp(result[0]["date"]);
+                div_html += gauge_canvas("gauge_temp_1");
+                div_html += gauge_canvas("gauge_temp_2");
                 $("#draw_gauge_temperature").html(div_html);
                 var radial1 = new RadialGauge({
                     renderTo: 'gauge_temp_1',
@@ -351,14 +359,14 @@
                         to: 110,
                         color: 'rgba(200,100,0,.25)'
                     }, ],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -409,14 +417,14 @@
                         to: 110,
                         color: 'rgba(200,100,0,.25)'
                     }, ],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -461,9 +469,8 @@
                 //console.log(result);
 
                 //console.log(result["date"]);
-                div_html = ""
-                div_html += new Date(result["date"]).toString() + "</br>"
-                div_html += "<canvas id=\"gauge_voltage\"></canvas>";
+                div_html = gauge_timestamp(result["date"]);
+                div_html += gauge_canvas("gauge_voltage");
                 $("#draw_gauge_voltage").html(div_html);
                 var radial1 = new RadialGauge({
                     renderTo: 'gauge_voltage',
@@ -494,14 +501,14 @@
                         to: 40,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -517,23 +524,20 @@
             success: function(result) {
                 //console.log(result);
                 //console.log(result["date"]);
-                div_html = ""
-                div_html += new Date(result["TIMESTAMP"]).toString() + "</br>"
-                div_html += "<canvas id=\"AverageInverterPower\"></canvas>";
-                div_html += "<canvas id=\"InverterChargingPower\"></canvas>";
-                div_html += "<canvas id=\"AverageMainsPower\"></canvas>";
-                div_html += "<canvas id=\"OutputActivePower\"></canvas>";
-                div_html += "<canvas id=\"OutputApparentPower\"></canvas>";
-                
-                div_html += "<canvas id=\"BatteryAveragePower\"></canvas>";               
-                div_html += "<canvas id=\"BatteryAverageVoltage\"></canvas>";
-                div_html += "<canvas id=\"BatteryStateOfCharge\"></canvas>";
-                div_html += "<canvas id=\"BatteryStateOfChargeReal\"></canvas>";
-                div_html += "<canvas id=\"EnergyFromFullCharge\"></canvas>";
-                
-                div_html += "<canvas id=\"InverterTemperature\"></canvas>";
-                div_html += "<canvas id=\"PVAveragePower\"></canvas>";
-                div_html += "<canvas id=\"PVChargingAveragePower\"></canvas>";               
+                div_html = gauge_timestamp(result["TIMESTAMP"]);
+                div_html += gauge_canvas("AverageInverterPower");
+                div_html += gauge_canvas("InverterChargingPower");
+                div_html += gauge_canvas("AverageMainsPower");
+                div_html += gauge_canvas("OutputActivePower");
+                div_html += gauge_canvas("OutputApparentPower");
+                div_html += gauge_canvas("BatteryAveragePower");
+                div_html += gauge_canvas("BatteryAverageVoltage");
+                div_html += gauge_canvas("BatteryStateOfCharge");
+                div_html += gauge_canvas("BatteryStateOfChargeReal");
+                div_html += gauge_canvas("EnergyFromFullCharge");
+                div_html += gauge_canvas("InverterTemperature");
+                div_html += gauge_canvas("PVAveragePower");
+                div_html += gauge_canvas("PVChargingAveragePower");
 
                 $("#draw_gauge_ac").html(div_html);
                 var radial1 = new RadialGauge({
@@ -541,7 +545,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "AverageInverterPower",
+                    title: "Inverter power",
                     value: result["AverageInverterPower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -565,14 +569,14 @@
                         to: 6000,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -584,7 +588,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "AverageMainsPower",
+                    title: "Mains power",
                     value: result["AverageMainsPower"],
                     minValue: 0,
                     maxValue: 5000,
@@ -608,14 +612,14 @@
                         to: 5000,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -627,7 +631,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "BatteryAveragePower",
+                    title: "Battery power",
                     value: result["BatteryAveragePower"],
                     minValue: -6500,
                     maxValue: 6500,
@@ -683,14 +687,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -702,7 +706,7 @@
                     width: 200,
                     height: 200,
                     units: '%',
-                    title: "BatteryStateOfChargeReal",
+                    title: "Real battery charge",
                     value: result["BatteryStateOfChargeReal"],
                     minValue: 0,
                     maxValue: 100,
@@ -722,14 +726,14 @@
                         to: 100,
                         color: 'rgba(0,255,0,.15)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -741,7 +745,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "InverterChargingPower",
+                    title: "Charging power",
                     value: result["InverterChargingPower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -773,14 +777,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -792,7 +796,7 @@
                     width: 200,
                     height: 200,
                     units: 'C',
-                    title: "InverterTemperature",
+                    title: "Inverter temperature",
                     value: result["InverterTemperature"],
                     minValue: 0,
                     maxValue: 80,
@@ -812,14 +816,14 @@
                         to: 80,
                         color: 'rgba(255,0,0,.15)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -831,7 +835,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "OutputActivePower",
+                    title: "Output active power",
                     value: result["OutputActivePower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -863,14 +867,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -883,7 +887,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "OutputApparentPower",
+                    title: "Output apparent power",
                     value: result["OutputApparentPower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -915,14 +919,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -934,7 +938,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "PVAveragePower",
+                    title: "PV power",
                     value: result["PVAveragePower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -966,14 +970,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -985,7 +989,7 @@
                     width: 200,
                     height: 200,
                     units: 'W',
-                    title: "PVChargingAveragePower",
+                    title: "PV charging power",
                     value: result["PVChargingAveragePower"],
                     minValue: 0,
                     maxValue: 6500,
@@ -1017,14 +1021,14 @@
                         to: 6500,
                         color: 'rgba(255,30,0,.25)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -1036,7 +1040,7 @@
                     width: 200,
                     height: 200,
                     units: 'V',
-                    title: "BatteryAverageVoltage",
+                    title: "Battery voltage",
                     value: result["BatteryAverageVoltage"],
                     minValue: 0,
                     maxValue: 45,
@@ -1056,14 +1060,14 @@
                         to: 45,
                         color: 'rgba(0,255,0,.15)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -1074,7 +1078,7 @@
                     width: 200,
                     height: 200,
                     units: '%',
-                    title: "BatteryStateOfCharge",
+                    title: "Battery charge",
                     value: result["BatteryStateOfCharge"],
                     minValue: 0,
                     maxValue: 100,
@@ -1094,14 +1098,14 @@
                         to: 100,
                         color: 'rgba(0,255,0,.15)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -1112,7 +1116,7 @@
                     width: 200,
                     height: 200,
                     units: 'Wh',
-                    title: "EnergyFromFullCharge",
+                    title: "Energy from full charge",
                     value: result["EnergyFromFullCharge"],
                     minValue: -20000,
                     maxValue: 5000,
@@ -1140,14 +1144,14 @@
                         to: 5000,
                         color: 'rgba(0,100,100,.15)'
                     }],
-                    colorPlate: '#222',
-                    colorMajorTicks: '#f5f5f5',
-                    colorMinorTicks: '#ddd',
-                    colorTitle: '#fff',
-                    colorUnits: '#ccc',
-                    colorNumbers: '#eee',
-                    colorNeedle: 'rgba(240, 128, 128, 1)',
-                    colorNeedleEnd: 'rgba(255, 160, 122, .9)',
+                    colorPlate: '#f8fafc',
+                    colorMajorTicks: '#475569',
+                    colorMinorTicks: '#94a3b8',
+                    colorTitle: '#1e293b',
+                    colorUnits: '#475569',
+                    colorNumbers: '#334155',
+                    colorNeedle: '#2563eb',
+                    colorNeedleEnd: '#60a5fa',
                     valueBox: true,
                     animationRule: 'bounce',
                     animationDuration: 500
@@ -1531,6 +1535,7 @@
                 var showKeys = [],showKeys_energy=[];
                 ac_opt_powland_keys = Object.keys(ac_opt_powland);
                 ac_powland_opt_keys = Object.keys(ac_powland_opt);
+                var chartPalette = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6", "#ec4899"];
                 var graph_ind = 0;
                 data_array_powland = [];
                 showkeys_graph_position = {}
@@ -1551,6 +1556,9 @@
                         name: showKeys[i],
                         showInLegend: true,
                         markerSize: 2,
+                        markerType: "circle",
+                        lineThickness: 2,
+                        color: chartPalette[i % chartPalette.length],
                         dataPoints: []
                     }
                     showkeys_graph_position[showKeys[i]] = i;
@@ -1564,6 +1572,7 @@
                             name: energy_cols[q]+"_"+showKeys_energy[t-i],
                             showInLegend: true,
                             markerSize: 0,
+                            color: chartPalette[j % chartPalette.length],
                             dataPoints: []
                         }
                         showkeys_graph_position[energy_cols[q]+"_"+showKeys_energy[t-i]] = j++;
@@ -1600,33 +1609,63 @@
                 console.log(data_array_powland);
                 chart = new CanvasJS.Chart("graph", {
                     animationEnabled: true,
+                    animationDuration: 450,
+                    theme: "light2",
+                    backgroundColor: "#ffffff",
                     title: {
-                        text: "Measurements"
+                        text: "PowLand measurements",
+                        fontFamily: "Segoe UI",
+                        fontSize: 20,
+                        fontColor: "#182230",
+                        padding: 10
                     },
                     toolTip: {
                         shared: true,
+                        borderThickness: 0,
+                        cornerRadius: 8,
+                        fontFamily: "Segoe UI",
+                        fontColor: "#182230",
                         contentFormatter: function(e) {
-                            //console.log(e.entries)
-                            var str = "";
-                            str = str.concat(e.entries[0].dataPoint.x);
-                            str = str.concat("</br>");
+                            var str = "<div style=\"font-weight:600;margin-bottom:6px;\">" + e.entries[0].dataPoint.x.toLocaleString() + "</div>";
                             for (var i = 0; i < e.entries.length; i++) {
-                                var temp = "<div style=\"color: " + e.entries[i].dataSeries.color + ";\">" + e.entries[i].dataSeries.name + " <strong>" + e.entries[i].dataPoint.y + "</strong></div>";
+                                var temp = "<div style=\"color: " + e.entries[i].dataSeries.color + ";\">" + e.entries[i].dataSeries.name + " <strong>" + Number(e.entries[i].dataPoint.y).toLocaleString() + "</strong></div>";
                                 str = str.concat(temp);
                             }
                             return (str);
                         }
                     },
                     legend: {
-                        horizontalAlign: "left", // "center" , "right"
-                        verticalAlign: "top", //"center", "bottom"
-                        fontSize: 15
+                        horizontalAlign: "center",
+                        verticalAlign: "bottom",
+                        fontFamily: "Segoe UI",
+                        fontSize: 12,
+                        fontColor: "#475569",
+                        cursor: "pointer"
                     },
                     axisX: {
-                        valueFormatString: "DD MMM HH:mm"
+                        valueFormatString: "DD MMM HH:mm",
+                        gridThickness: 0,
+                        tickThickness: 0,
+                        lineColor: "#cbd5e1",
+                        labelFontFamily: "Segoe UI",
+                        labelFontColor: "#64748b"
                     },
                     axisY: {
-                        includeZero: true
+                        includeZero: true,
+                        gridThickness: 0,
+                        lineThickness: 0,
+                        tickLength: 0,
+                        labelFontColor: "transparent"
+                    },
+                    axisY2: {
+                        includeZero: true,
+                        gridColor: "#e2e8f0",
+                        gridThickness: 1,
+                        lineThickness: 0,
+                        tickLength: 0,
+                        labelFontFamily: "Segoe UI",
+                        labelFontColor: "#64748b",
+                        valueFormatString: "#,#0.##"
                     },
                     data: eval(data_array_powland) //eval(data_array)
                 });
