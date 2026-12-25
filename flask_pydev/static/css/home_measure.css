@@ -162,6 +162,14 @@ a {
     gap: 20px;
 }
 
+.gauge-grid--overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gauge-grid--overview > div:first-child {
+    grid-column: span 2;
+}
+
 .gauge-grid--full {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -225,7 +233,7 @@ a {
 }
 
 #draw_gauge_ac {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
 }
 
@@ -548,6 +556,10 @@ a {
     .settings-grid {
         grid-template-columns: 1fr;
     }
+
+    #draw_gauge_ac {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 560px) {
@@ -607,6 +619,10 @@ a {
 
     .gauge-grid {
         grid-template-columns: 1fr;
+    }
+
+    .gauge-grid--overview > div:first-child {
+        grid-column: auto;
     }
 
     #draw_gauge_temperature {
